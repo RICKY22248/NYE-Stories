@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2025 - Surprise Party</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="Happy New Year 2025 — Join the surprise gifts, stories, and leaderboard celebration">
+    <meta property="og:title" content="Happy New Year 2025 — Surprise Party">
+    <meta property="og:description" content="Share stories, get gifts, and celebrate the new year together.">
+    <meta property="og:image" content="/share-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-sparkles"></i> NYE 2025
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="index.html" class="nav-link active" data-nav="home">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="about.html" class="nav-link" data-nav="about">About</a>
+                </li>
+                <li class="nav-item">
+                    <a href="gallery.html" class="nav-link" data-nav="gallery">Gallery</a>
+                </li>
+                <li class="nav-item">
+                    <a href="story.html" class="nav-link" data-nav="story">Stories</a>
+                </li>
+                <li class="nav-item">
+                    <a href="store.html" class="nav-link" data-nav="store">Store</a>
+                </li>
+                <li class="nav-item">
+                    <a href="admin.html" class="nav-link" data-nav="admin">Admin</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="confetti-container"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="year-text">2025</span>
+            </h1>
+            <p class="hero-subtitle">New Year, New Surprises, New Adventures</p>
+            <div class="countdown-timer">
+                <div class="time-unit">
+                    <span class="time-value" id="days">00</span>
+                    <span class="time-label">Days</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-value" id="hours">00</span>
+                    <span class="time-label">Hours</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-value" id="minutes">00</span>
+                    <span class="time-label">Minutes</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-value" id="seconds">00</span>
+                    <span class="time-label">Seconds</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="celebrateBtn">
+                <i class="fas fa-party-horn"></i> Celebrate Now
+            </button>
+        </div>
+    </section>
+
+    <!-- Gifts Section -->
+    <section class="gifts-section" id="gifts">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-gift"></i> Lucky Gifts
+            </h2>
+            <p>Click to reveal your surprise!</p>
+        </div>
+        <div class="gifts-grid">
+            <div class="gift-card" data-reward="500">
+                <div class="gift-box">
+                    <i class="fas fa-star"></i>
+                </div>
+                <p class="gift-label">Golden Gift</p>
+            </div>
+            <div class="gift-card" data-reward="300">
+                <div class="gift-box">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <p class="gift-label">Trophy Prize</p>
+            </div>
+            <div class="gift-card" data-reward="200">
+                <div class="gift-box">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <p class="gift-label">Bonus Coins</p>
+            </div>
+            <div class="gift-card" data-reward="150">
+                <div class="gift-box">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <p class="gift-label">Gem Prize</p>
+            </div>
+            <div class="gift-card" data-reward="100">
+                <div class="gift-box">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <p class="gift-label">Love Bonus</p>
+            </div>
+            <div class="gift-card" data-reward="1000">
+                <div class="gift-box">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <p class="gift-label">JACKPOT!</p>
+            </div>
+        </div>
+        <div class="reward-display" id="rewardDisplay" style="display: none;">
+            <div class="reward-content">
+                <i class="fas fa-gift"></i>
+                <p class="reward-text">You won <span id="rewardAmount">0</span> points!</p>
+                <button class="btn btn-secondary" id="claimBtn">
+                    <i class="fas fa-check"></i> Claim Reward
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Players/Leaderboard Section -->
+    <section class="leaderboard-section" id="leaderboard">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-chart-bar"></i> Leaderboard
+            </h2>
+            <p>Top Players & Their Rewards</p>
+        </div>
+        <div class="leaderboard-container">
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Points</th>
+                        <th>Gifts</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr class="loading">
+                        <td colspan="4">
+                            <i class="fas fa-spinner fa-spin"></i> Loading...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Comments/Messages Section -->
+    <section class="comments-section" id="comments">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-comments"></i> New Year Messages
+            </h2>
+            <p>Share your wishes and dreams for 2025</p>
+        </div>
+        <div class="comments-container">
+            <div class="comment-form">
+                <input 
+                    type="text" 
+                    id="playerName" 
+                    placeholder="Your Name" 
+                    class="form-input"
+                    maxlength="30"
+                >
+                <textarea 
+                    id="commentText" 
+                    placeholder="Share your New Year message..." 
+                    class="form-textarea"
+                    maxlength="300"
+                ></textarea>
+                <button class="btn btn-primary" id="submitCommentBtn">
+                    <i class="fas fa-paper-plane"></i> Post Message
+                </button>
+            </div>
+            <div class="comments-list" id="commentsList">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading messages...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sound Controls -->
+    <div class="sound-control">
+        <button id="soundToggle" class="sound-btn" title="Toggle Sound">
+            <i class="fas fa-volume-up"></i>
+        </button>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particlesContainer"></div>
+
+    <!-- Modals -->
+    <div class="modal" id="celebrationModal">
+        <div class="modal-content celebration-modal">
+            <button class="modal-close">&times;</button>
+            <div class="modal-body">
+                <div class="celebration-animation">
+                    <i class="fas fa-champagne-glasses"></i>
+                </div>
+                <h2>Happy New Year 2025!</h2>
+                <p>Welcome to an amazing year full of surprises, achievements, and endless possibilities!</p>
+                <button class="btn btn-primary" id="closeModalBtn">
+                    <i class="fas fa-check"></i> Let's Go!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Happy New Year Celebration. Made with <i class="fas fa-heart"></i> for you. — Made by Rajdwip</p>
+            <div class="social-links">
+                <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-storage.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

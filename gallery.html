@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gallery — Happy New Year 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 1rem; }
+        .story-card { background: rgba(10,14,39,0.6); border-radius:10px; padding:0.5rem; text-align:center; }
+        .story-card img { width:100%; height:200px; object-fit:cover; border-radius:8px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo"><i class="fas fa-sparkles"></i> NYE 2025</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="gallery.html" class="nav-link active">Gallery</a></li>
+                <li class="nav-item"><a href="story.html" class="nav-link">Stories</a></li>
+                <li class="nav-item"><a href="store.html" class="nav-link">Store</a></li>
+                <li class="nav-item"><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+            <div class="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="section-header">
+            <h2><i class="fas fa-images"></i> Community Gallery</h2>
+            <p>Latest stories uploaded by players</p>
+        </section>
+
+        <section>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+                <div style="color:var(--text-light);font-weight:600">Latest Stories</div>
+                <div>
+                    <button id="shareGallery" class="btn btn-secondary"><i class="fas fa-share-alt"></i> Share</button>
+                </div>
+            </div>
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="loading">Loading stories...</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Happy New Year Celebration. Made by Rajdwip</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-storage.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function loadStories() {
+            const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
+            grid.innerHTML = '<div class="loading">Loading stories...</div>';
+            try {
+                if (typeof storiesRef !== 'undefined' && storiesRef) {
+                    storiesRef.orderByChild('timestamp').limitToLast(50).once('value').then(snapshot => {
+                        const data = snapshot.val();
+                        if (!data) {
+                            grid.innerHTML = '<div class="loading">No stories yet. Be the first!</div>';
+                            return;
+                        }
+                        const stories = Object.values(data).reverse();
+                        grid.innerHTML = stories.map(s => `
+                            <div class="story-card">
+                                <img src="${s.url}" alt="story">
+                                <p style="margin-top:0.5rem;color:var(--text-light);font-weight:600">${s.name || 'Anonymous'}</p>
+                            </div>
+                        `).join('');
+                    }).catch(err => {
+                        console.error(err);
+                        grid.innerHTML = '<div class="loading">Unable to load stories (offline?).</div>';
+                    });
+                } else {
+                    // fallback to localStorage
+                    const local = JSON.parse(localStorage.getItem('stories') || '[]');
+                    if (!local || local.length === 0) grid.innerHTML = '<div class="loading">No stories yet. Be the first!</div>';
+                    else grid.innerHTML = local.reverse().map(s => `
+                        <div class="story-card">
+                            <img src="${s.url}" alt="story">
+                            <p style="margin-top:0.5rem;color:var(--text-light);font-weight:600">${s.name || 'Anonymous'}</p>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<div class="loading">Unable to load stories.</div>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadStories);
+
+        // Share gallery link
+        document.addEventListener('DOMContentLoaded', () => {
+            const shareBtn = document.getElementById('shareGallery');
+            if (!shareBtn) return;
+            shareBtn.addEventListener('click', async () => {
+                const url = location.href;
+                if (navigator.share) {
+                    try { await navigator.share({ title: document.title, text: 'Check out these New Year stories!', url }); }
+                    catch (e) { console.log('Share cancelled', e); }
+                } else {
+                    try { await navigator.clipboard.writeText(url); alert('Gallery link copied to clipboard'); }
+                    catch (e) { prompt('Copy this URL', url); }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

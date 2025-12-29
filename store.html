@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Store — Happy New Year</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo"><i class="fas fa-sparkles"></i> NYE 2025</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="gallery.html" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="story.html" class="nav-link">Stories</a></li>
+                <li class="nav-item"><a href="store.html" class="nav-link active">Store</a></li>
+                <li class="nav-item"><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+            <div class="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="section-header">
+            <h2><i class="fas fa-store"></i> Reward Store (Mock)</h2>
+            <p>Spend your points on fun items. This demo implements a mock flow using local data.</p>
+        </section>
+
+        <section>
+            <div style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+                <div class="gift-card">
+                    <div class="gift-box"><i class="fas fa-fire"></i></div>
+                    <p class="gift-label">Firework Pack<br><strong>Cost: 200</strong></p>
+                    <button class="btn btn-primary">Buy</button>
+                </div>
+                <div class="gift-card">
+                    <div class="gift-box"><i class="fas fa-music"></i></div>
+                    <p class="gift-label">Party Sound<br><strong>Cost: 300</strong></p>
+                    <button class="btn btn-primary">Buy</button>
+                </div>
+                <div class="gift-card">
+                    <div class="gift-box"><i class="fas fa-star"></i></div>
+                    <p class="gift-label">VIP Badge<br><strong>Cost: 1000</strong></p>
+                    <button class="btn btn-primary">Buy</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Happy New Year Celebration. Made by Rajdwip</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

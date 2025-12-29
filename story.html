@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stories — Upload</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .uploader { max-width:720px;margin:1rem auto;background:rgba(22,33,62,0.7);padding:1.5rem;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+        .preview { width:100%;height:400px;object-fit:cover;border-radius:8px;background:#111 }
+        .filters { display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem }
+        .filters button { padding:0.5rem 0.8rem;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-light);cursor:pointer }
+        .filters button.active { background:linear-gradient(135deg,var(--primary-color),var(--secondary-color));color:#fff }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo"><i class="fas fa-sparkles"></i> NYE 2025</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="gallery.html" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="story.html" class="nav-link active">Stories</a></li>
+                <li class="nav-item"><a href="store.html" class="nav-link">Store</a></li>
+                <li class="nav-item"><a href="admin.html" class="nav-link">Admin</a></li>
+            </ul>
+            <div class="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="section-header">
+            <h2><i class="fas fa-camera-retro"></i> Share a Story</h2>
+            <p>Upload an image, apply a filter, and share it with the community.</p>
+        </section>
+
+        <section>
+            <div class="uploader">
+                <input type="text" id="storyName" placeholder="Your name (optional)" class="form-input">
+                <input type="file" id="storyFile" accept="image/*" class="form-input">
+                <img id="previewImg" class="preview" src="" alt="Preview" style="display:none">
+
+                <div class="filters" id="filterButtons">
+                    <button data-filter="none" class="active">Normal</button>
+                    <button data-filter="grayscale(100%)">Mono</button>
+                    <button data-filter="sepia(60%)">Sepia</button>
+                    <button data-filter="contrast(120%)">Contrast</button>
+                    <button data-filter="brightness(120%)">Bright</button>
+                    <button data-filter="saturate(150%)">Vivid</button>
+                </div>
+
+                <div style="display:flex;gap:0.5rem;margin-top:1rem">
+                    <button id="uploadBtn" class="btn btn-primary">Upload Story</button>
+                    <button id="clearBtn" class="btn btn-secondary">Clear</button>
+                    <button id="sharePageBtn" class="btn btn-secondary"><i class="fas fa-share-alt"></i> Share Page</button>
+                </div>
+
+                <div id="uploadStatus" style="margin-top:1rem;color:var(--text-light)"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Happy New Year Celebration. Made by Rajdwip</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-storage.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        const storyFile = document.getElementById('storyFile');
+        const previewImg = document.getElementById('previewImg');
+        const filterButtons = document.getElementById('filterButtons');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+        let selectedFilter = 'none';
+        let selectedFile = null;
+
+        if (storyFile) {
+            storyFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            selectedFile = file;
+            const url = URL.createObjectURL(file);
+            previewImg.src = url;
+            previewImg.style.display = 'block';
+            previewImg.style.filter = selectedFilter;
+            });
+        }
+
+        if (filterButtons) {
+            filterButtons.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                filterButtons.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedFilter = btn.getAttribute('data-filter') || 'none';
+                if (previewImg) previewImg.style.filter = selectedFilter;
+            });
+        }
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (storyFile) storyFile.value = '';
+                if (previewImg) { previewImg.src = ''; previewImg.style.display = 'none'; }
+                selectedFile = null;
+                if (uploadStatus) uploadStatus.textContent = '';
+            });
+        }
+
+        if (uploadBtn) {
+            uploadBtn.addEventListener('click', () => {
+                if (!selectedFile) { if (uploadStatus) uploadStatus.textContent = 'Select an image first.'; return; }
+                const name = (document.getElementById('storyName') && document.getElementById('storyName').value.trim()) || 'Anonymous';
+                const id = Date.now() + '_' + Math.floor(Math.random()*10000);
+
+                // If Firebase storage is available, upload; otherwise save locally (data URL)
+                try {
+                    if (typeof storage !== 'undefined' && storage && typeof storage.ref === 'function') {
+                        const path = 'stories/' + id + '_' + selectedFile.name;
+                        const storageRef = storage.ref(path);
+                        const uploadTask = storageRef.put(selectedFile);
+
+                        if (uploadStatus) uploadStatus.textContent = 'Uploading...';
+                        uploadTask.on('state_changed', snapshot => {
+                            const pct = Math.floor((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                            if (uploadStatus) uploadStatus.textContent = `Uploading: ${pct}%`;
+                        }, err => {
+                            console.error(err);
+                            if (uploadStatus) uploadStatus.textContent = 'Upload failed.';
+                        }, () => {
+                            uploadTask.snapshot.ref.getDownloadURL().then(url => {
+                                const storyData = { id, name, url, filter: selectedFilter, timestamp: Date.now() };
+                                if (typeof storiesRef !== 'undefined' && storiesRef) {
+                                    storiesRef.child(id).set(storyData).then(() => {
+                                        if (uploadStatus) uploadStatus.textContent = 'Uploaded successfully!';
+                                        playSound('success');
+                                    }).catch(e => {
+                                        console.error(e);
+                                        if (uploadStatus) uploadStatus.textContent = 'Saved to storage but failed to save metadata.';
+                                    });
+                                } else {
+                                    // save metadata locally
+                                    const local = JSON.parse(localStorage.getItem('stories') || '[]');
+                                    local.push(storyData);
+                                    localStorage.setItem('stories', JSON.stringify(local));
+                                    if (uploadStatus) uploadStatus.textContent = 'Uploaded to storage (no DB).';
+                                }
+                            });
+                        });
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Firebase storage not available', e);
+                }
+
+                // Fallback: save as data URL in localStorage
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const url = ev.target.result;
+                    const storyData = { id, name, url, filter: selectedFilter, timestamp: Date.now() };
+                    const local = JSON.parse(localStorage.getItem('stories') || '[]');
+                    local.push(storyData);
+                    localStorage.setItem('stories', JSON.stringify(local));
+                    if (uploadStatus) uploadStatus.textContent = 'Saved locally (offline).';
+                    playSound('success');
+                };
+                reader.readAsDataURL(selectedFile);
+            });
+        }
+
+        // Share current page
+        document.getElementById('sharePageBtn').addEventListener('click', async () => {
+            const url = location.href;
+            if (navigator.share) {
+                try { await navigator.share({ title: document.title, text: 'Share your New Year story!', url }); }
+                catch (e) { console.log('Share cancelled', e); }
+            } else {
+                try { await navigator.clipboard.writeText(url); alert('Page link copied to clipboard'); }
+                catch (e) { prompt('Copy this URL', url); }
+            }
+        });
+    </script>
+</body>
+</html>

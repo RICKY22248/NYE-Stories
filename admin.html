@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin — Happy New Year</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo"><i class="fas fa-sparkles"></i> NYE 2025</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="gallery.html" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="story.html" class="nav-link">Stories</a></li>
+                <li class="nav-item"><a href="store.html" class="nav-link">Store</a></li>
+                <li class="nav-item"><a href="admin.html" class="nav-link active">Admin</a></li>
+            </ul>
+            <div class="hamburger"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="section-header">
+            <h2><i class="fas fa-user-shield"></i> Admin Panel (Basic)</h2>
+            <p>View recent uploads, comments, and top players.</p>
+        </section>
+
+        <section>
+            <div style="max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                <div style="background:rgba(22,33,62,0.7);padding:1rem;border-radius:10px">
+                    <h3>Recent Stories</h3>
+                    <div id="adminStories">Loading...</div>
+                </div>
+                <div style="background:rgba(22,33,62,0.7);padding:1rem;border-radius:10px">
+                    <h3>Recent Comments</h3>
+                    <div id="adminComments">Loading...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Happy New Year Celebration. Made by Rajdwip</p>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function loadAdmin() {
+            const s = document.getElementById('adminStories');
+            const c = document.getElementById('adminComments');
+            if (s) s.innerHTML = 'Loading...';
+            if (c) c.innerHTML = 'Loading...';
+
+            // Stories
+            try {
+                if (typeof storiesRef !== 'undefined' && storiesRef) {
+                    storiesRef.orderByChild('timestamp').limitToLast(20).once('value').then(snapshot => {
+                        const data = snapshot.val();
+                        if (!data) { if (s) s.innerHTML = 'No stories.'; return; }
+                        const arr = Object.values(data).reverse();
+                        if (s) s.innerHTML = arr.map(a=>`<div style="padding:0.5rem;border-bottom:1px solid rgba(255,255,255,0.03)"><img src="${a.url}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;margin-right:0.5rem;vertical-align:middle"> ${a.name || 'Anon'} - ${new Date(a.timestamp).toLocaleString()}</div>`).join('');
+                    }).catch(e=>{ console.error(e); if (s) s.innerHTML='Unable to load'; });
+                } else {
+                    // Fallback to localStorage
+                    const local = JSON.parse(localStorage.getItem('stories') || '[]');
+                    if (!local || local.length === 0) { if (s) s.innerHTML = 'No stories.'; }
+                    else { if (s) s.innerHTML = local.reverse().map(a=>`<div style="padding:0.5rem;border-bottom:1px solid rgba(255,255,255,0.03)"><img src="${a.url}" style="width:60px;height:40px;object-fit:cover;border-radius:4px;margin-right:0.5rem;vertical-align:middle"> ${a.name || 'Anon'} - ${new Date(a.timestamp).toLocaleString()}</div>`).join(''); }
+                }
+            } catch (e) { console.error(e); if (s) s.innerHTML='Unable to load'; }
+
+            // Comments
+            try {
+                if (typeof commentsRef !== 'undefined' && commentsRef) {
+                    commentsRef.orderByChild('timestamp').limitToLast(20).once('value').then(snapshot => {
+                        const data = snapshot.val();
+                        if (!data) { if (c) c.innerHTML = 'No comments.'; return; }
+                        const arr = Object.values(data).reverse();
+                        if (c) c.innerHTML = arr.map(a=>`<div style="padding:0.5rem;border-bottom:1px solid rgba(255,255,255,0.03)"><strong>${a.name}</strong>: ${a.text}</div>`).join('');
+                    }).catch(e=>{ console.error(e); if (c) c.innerHTML='Unable to load'; });
+                } else {
+                    const local = JSON.parse(localStorage.getItem('comments') || '[]');
+                    if (!local || local.length === 0) { if (c) c.innerHTML = 'No comments.'; }
+                    else { if (c) c.innerHTML = local.reverse().map(a=>`<div style="padding:0.5rem;border-bottom:1px solid rgba(255,255,255,0.03)"><strong>${a.name}</strong>: ${a.text}</div>`).join(''); }
+                }
+            } catch (e) { console.error(e); if (c) c.innerHTML='Unable to load'; }
+        }
+        document.addEventListener('DOMContentLoaded', loadAdmin);
+    </script>
+</body>
+</html>
